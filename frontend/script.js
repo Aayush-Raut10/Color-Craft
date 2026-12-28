@@ -1,3 +1,4 @@
+
 const form = document.getElementById("generatorForm");
 const loading = document.getElementById("loading");
 const status = document.getElementById("status");
@@ -6,33 +7,44 @@ const button = form.querySelector("button");
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    status.innerHTML = "";
+    status.textContent = "";
 
     button.disabled = true;
     loading.classList.remove("hidden");
 
-    const theme = document.getElementById("theme").value;
+    const theme = document.getElementById("theme").value.trim();
     const age = parseInt(document.getElementById("age").value);
     const pages = parseInt(document.getElementById("pages").value);
 
     try {
-
-        const response = await fetch("https://color-craft-1.onrender.com/api/v1/colorbook", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                theme,
-                age,
-                pages
-            })
-        });
+        const response = await fetch(
+            "/api/v1/colorbook",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    theme,
+                    age,
+                    pages
+                })
+            }
+        );
 
         if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail);
+            let message = "Coloring book generation failed.";
+
+            try {
+                const error = await response.json();
+                message = error.detail || message;
+            } catch {
+                // Response was not JSON.
+            }
+
+            throw new Error(message);
         }
+
         const blob = await response.blob();
 
         const url = window.URL.createObjectURL(blob);
@@ -43,23 +55,19 @@ form.addEventListener("submit", async (e) => {
 
         document.body.appendChild(a);
         a.click();
-
         a.remove();
 
         window.URL.revokeObjectURL(url);
 
         status.style.color = "green";
-        status.innerHTML = "✅ Coloring book downloaded successfully!";
+        status.textContent = "Coloring book downloaded successfully!";
 
     } catch (error) {
-
         status.style.color = "red";
-        status.innerHTML = error.message;
+        status.textContent = error.message;
 
     } finally {
-
         loading.classList.add("hidden");
         button.disabled = false;
-
     }
 });

@@ -3,7 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.api.v1.endpoints import router as v1_router
 
+
+
+
+
 def create_app() -> FastAPI:
+
+    
     app = FastAPI(
         title=settings.PROJECT_NAME,
         version="1.0.0",
@@ -15,7 +21,7 @@ def create_app() -> FastAPI:
     )
 
     origins = [
-        "http://127.0.0.1:5500",
+        "http://127.0.0.1:8000",
     ]
 
 

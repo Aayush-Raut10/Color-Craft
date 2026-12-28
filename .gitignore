@@ -4,3 +4,8 @@ __pycache__/
 
 
 *.env
+.vscode
+
+/images
+/output
+/test_image.py
