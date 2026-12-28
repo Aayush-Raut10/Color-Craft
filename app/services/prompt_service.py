@@ -12,7 +12,7 @@ async def generate_prompts(
 ) -> list[str]:
 
     system_prompt = f"""
-You generate prompts for children's coloring book illustrations.
+You generate prompts for children's coloring book illustrations in black and white.
 
 Create exactly {pages} unique illustration prompts.
 

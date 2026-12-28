@@ -45,6 +45,7 @@ async def generate_coloring_book(
             detail=f"Local prompt generation failed: {str(e)}",
         ) from e
 
+    print(prompts)
     # Step 2: Generate illustrations using ComfyUI
     images = []
 
@@ -61,6 +62,7 @@ async def generate_coloring_book(
             images.append(image)
 
     except Exception as e:
+        print(e)
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=f"Local image generation failed: {str(e)}",

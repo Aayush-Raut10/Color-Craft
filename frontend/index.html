@@ -1,66 +1,121 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>AI Coloring Book Generator</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-<div class="container">
+    <div class="container">
 
-    <h1>Coloring Book Generator</h1>
-    <form id="generatorForm">
+        <header>
+            <h1>AI Coloring Book Generator</h1>
+            <p>Create personalized coloring books using AI.</p>
+        </header>
 
-        <div class="input-group">
-            <label>Theme</label>
-            <input
-                type="text"
-                id="theme"
-                placeholder="Example: Dinosaurs"
-                required>
+        <!-- Coloring Book Form -->
+        <form id="generatorForm">
+
+            <div class="input-group">
+                <label for="theme">Theme</label>
+
+                <input
+                    type="text"
+                    id="theme"
+                    placeholder="Example: Dinosaurs"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="age">Child Age</label>
+
+                <input
+                    type="number"
+                    id="age"
+                    min="2"
+                    max="12"
+                    value="5"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="pages">Number of Pages</label>
+
+                <input
+                    type="number"
+                    id="pages"
+                    min="1"
+                    max="20"
+                    value="5"
+                    required
+                >
+            </div>
+
+            <button type="submit">
+                Generate Coloring Book
+            </button>
+
+        </form>
+
+        <!-- Loading Section -->
+        <div id="loading" class="hidden">
+
+            <div class="spinner"></div>
+
+            <h3>Generating Your Coloring Book...</h3>
+
+            <p>
+                AI is creating illustrations and preparing your PDF.
+                This may take several minutes.
+            </p>
+
         </div>
 
-        <div class="input-group">
-            <label>Child Age</label>
-            <input
-                type="number"
-                id="age"
-                min="2"
-                max="12"
-                value="5"
-                required>
+        <!-- Status Message -->
+        <div id="status"></div>
+
+        <!-- PDF Result Section -->
+        <div id="pdfResult" class="hidden">
+
+            <h2>Your Coloring Book is Ready!</h2>
+
+            <p>
+                Preview your coloring book below or download it.
+            </p>
+
+            <!-- PDF Preview -->
+            <iframe
+                id="pdfPreview"
+                title="Coloring Book PDF Preview"
+                width="100%"
+                height="650px">
+            </iframe>
+
+            <!-- Download Button -->
+            <a
+                id="downloadPdf"
+                href="#"
+                download="coloring_book.pdf"
+                class="download-button">
+
+                Download Coloring Book
+
+            </a>
+
         </div>
 
-        <div class="input-group">
-            <label>Number of Pages</label>
-            <input
-                type="number"
-                id="pages"
-                min="1"
-                max="20"
-                value="5"
-                required>
-        </div>
-
-        <button type="submit">
-            Generate Coloring Book
-        </button>
-
-    </form>
-
-    <div id="loading" class="hidden">
-        <div class="spinner"></div>
-        <p>Generating your coloring book...</p>
     </div>
 
-    <div id="status"></div>
-
-</div>
-
-<script src="script.js"></script>
+    <script src="script.js?v=5"></script>
 
 </body>
+
 </html>

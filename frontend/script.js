@@ -1,73 +1,146 @@
-
 const form = document.getElementById("generatorForm");
+
 const loading = document.getElementById("loading");
 const status = document.getElementById("status");
 const button = form.querySelector("button");
 
-form.addEventListener("submit", async (e) => {
-    e.preventDefault();
+const pdfResult = document.getElementById("pdfResult");
+const pdfPreview = document.getElementById("pdfPreview");
+const downloadPdf = document.getElementById("downloadPdf");
 
+let currentPdfUrl = null;
+
+
+// Generate Coloring Book
+form.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    // Clear previous status
     status.textContent = "";
+    status.className = "";
 
+    // Hide previous PDF
+    pdfResult.classList.add("hidden");
+
+    // Release previous PDF URL
+    if (currentPdfUrl) {
+
+        URL.revokeObjectURL(currentPdfUrl);
+
+        currentPdfUrl = null;
+    }
+
+    // Disable button and show loading
     button.disabled = true;
     loading.classList.remove("hidden");
 
+    // Get form values
     const theme = document.getElementById("theme").value.trim();
-    const age = parseInt(document.getElementById("age").value);
-    const pages = parseInt(document.getElementById("pages").value);
+
+    const age = Number(
+        document.getElementById("age").value
+    );
+
+    const pages = Number(
+        document.getElementById("pages").value
+    );
 
     try {
+
+        // Send request to FastAPI
         const response = await fetch(
             "/api/v1/colorbook",
             {
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify({
-                    theme,
-                    age,
-                    pages
+                    theme: theme,
+                    age: age,
+                    pages: pages
                 })
             }
         );
 
+        // Handle API errors
         if (!response.ok) {
-            let message = "Coloring book generation failed.";
+
+            let errorMessage = "Coloring book generation failed.";
 
             try {
-                const error = await response.json();
-                message = error.detail || message;
+                const errorData = await response.json();
+
+                errorMessage =
+                    errorData.detail || errorMessage;
+
             } catch {
-                // Response was not JSON.
+                // Response was not JSON
             }
 
-            throw new Error(message);
+            throw new Error(errorMessage);
         }
 
-        const blob = await response.blob();
+        // Receive PDF binary data
+        const pdfBlob = await response.blob();
 
-        const url = window.URL.createObjectURL(blob);
+        // Validate response content
+        if (
+            pdfBlob.size === 0 ||
+            pdfBlob.type !== "application/pdf"
+        ) {
+            throw new Error(
+                "The server did not return a valid PDF."
+            );
+        }
 
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "coloring_book.pdf";
+        // Create a browser-accessible URL
+        currentPdfUrl = URL.createObjectURL(pdfBlob);
 
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        // Display PDF preview
+        pdfPreview.src = currentPdfUrl;
 
-        window.URL.revokeObjectURL(url);
+        // Set download URL
+        downloadPdf.href = currentPdfUrl;
 
-        status.style.color = "green";
-        status.textContent = "Coloring book downloaded successfully!";
+        // Display PDF section
+        pdfResult.classList.remove("hidden");
+
+        // Success message
+        status.textContent =
+            "Your coloring book was generated successfully!";
+
+        status.className = "success-message";
 
     } catch (error) {
-        status.style.color = "red";
+
+        console.error("Generation Error:", error);
+
         status.textContent = error.message;
 
+        status.className = "error-message";
+
     } finally {
+
+        // Hide loading
         loading.classList.add("hidden");
+
+        // Enable button
         button.disabled = false;
+
     }
+
+});
+
+
+// Release browser memory when leaving the page
+window.addEventListener("beforeunload", () => {
+
+    if (currentPdfUrl) {
+        URL.revokeObjectURL(currentPdfUrl);
+    }
+
 });
